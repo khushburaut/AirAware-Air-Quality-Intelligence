@@ -16,12 +16,13 @@ import {
 import { GlassCard } from '../../components/GlassCard'
 import { EmptyState } from '../../components/StateBanner'
 
-const CUSTOM_TOOLTIP_STYLE = {
-  backgroundColor: '#091529',
-  border: '1px solid rgba(148,163,184,0.22)',
-  borderRadius: '12px',
+const LIGHT_TOOLTIP_STYLE = {
+  backgroundColor: '#FFFFFF',
+  border: '1px solid #E2EDE8',
+  borderRadius: '14px',
   fontSize: '12px',
-  color: '#f8fafc',
+  color: '#172033',
+  boxShadow: '0 10px 25px -8px rgba(23, 32, 51, 0.14)',
 }
 
 export function Forecast24hChart({ hourly24h = [] }) {
@@ -40,22 +41,22 @@ export function Forecast24hChart({ hourly24h = [] }) {
     <GlassCard>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="font-display text-base font-bold text-white">
+          <h3 className="font-display text-base font-bold text-[#172033]">
             24-Hour AI AQI Prediction
           </h3>
-          <p className="text-xs text-slate-400">
-            Scikit-learn ensemble forecast with confidence intervals (UTC)
+          <p className="text-xs text-[#64748B]">
+            Scikit-learn ensemble forecast with 95% confidence bounds (UTC)
           </p>
         </div>
-        <div className="flex rounded-xl border border-white/10 bg-slate-900/70 p-0.5">
+        <div className="flex rounded-full border border-[#E2EDE8] bg-[#F5FAF8] p-0.5">
           {['line', 'bar'].map((t) => (
             <button
               key={t}
               onClick={() => setChartType(t)}
-              className={`rounded-lg px-3 py-1 text-xs font-medium capitalize transition cursor-pointer ${
+              className={`rounded-full px-3 py-1 text-xs font-medium capitalize transition cursor-pointer ${
                 chartType === t
-                  ? 'bg-teal-500/25 text-emerald-200'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#078B68] text-white shadow-2xs'
+                  : 'text-[#64748B] hover:text-[#172033]'
               }`}
             >
               {t} Chart
@@ -69,18 +70,23 @@ export function Forecast24hChart({ hourly24h = [] }) {
           {chartType === 'line' ? (
             <AreaChart data={hourly24h} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
               <defs>
-                <linearGradient id="aqiGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2dd4bf" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#2dd4bf" stopOpacity={0.02} />
+                <linearGradient id="aqiGradLight" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#10A77B" stopOpacity={0.32} />
+                  <stop offset="95%" stopColor="#10A77B" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-              <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 11 }} interval={2} />
-              <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2EDE8" />
+              <XAxis dataKey="label" tick={{ fill: '#64748B', fontSize: 11 }} interval={2} />
+              <YAxis tick={{ fill: '#64748B', fontSize: 11 }} />
               <Tooltip
-                contentStyle={CUSTOM_TOOLTIP_STYLE}
-                formatter={(val, name) => {
-                  if (name === 'predicted_aqi') return [`${val} AQI`, 'Predicted AQI']
+                contentStyle={LIGHT_TOOLTIP_STYLE}
+                formatter={(val, name, props) => {
+                  if (name === 'predicted_aqi') {
+                    return [
+                      `${val} AQI (PM2.5 ~${props.payload.pm25_est} µg/m³, ${props.payload.confidence}% conf)`,
+                      'Predicted AQI',
+                    ]
+                  }
                   if (name === 'upper_bound') return [`${val} AQI`, 'Upper 95% CI']
                   if (name === 'lower_bound') return [`${val} AQI`, 'Lower 95% CI']
                   return [val, name]
@@ -89,37 +95,40 @@ export function Forecast24hChart({ hourly24h = [] }) {
               <Area
                 type="monotone"
                 dataKey="upper_bound"
-                stroke="rgba(34,211,238,0.28)"
+                stroke="#94A3B8"
                 strokeDasharray="4 4"
                 fill="transparent"
               />
               <Area
                 type="monotone"
                 dataKey="lower_bound"
-                stroke="rgba(34,211,238,0.28)"
+                stroke="#94A3B8"
                 strokeDasharray="4 4"
                 fill="transparent"
               />
               <Area
                 type="monotone"
                 dataKey="predicted_aqi"
-                stroke="#2dd4bf"
+                stroke="#078B68"
                 strokeWidth={2.5}
-                fill="url(#aqiGrad)"
+                fill="url(#aqiGradLight)"
               />
             </AreaChart>
           ) : (
             <BarChart data={hourly24h} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-              <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 11 }} interval={2} />
-              <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2EDE8" />
+              <XAxis dataKey="label" tick={{ fill: '#64748B', fontSize: 11 }} interval={2} />
+              <YAxis tick={{ fill: '#64748B', fontSize: 11 }} />
               <Tooltip
-                contentStyle={CUSTOM_TOOLTIP_STYLE}
-                formatter={(val) => [`${val} AQI`, 'Predicted AQI']}
+                contentStyle={LIGHT_TOOLTIP_STYLE}
+                formatter={(val, _n, props) => [
+                  `${val} AQI (PM2.5 ~${props.payload.pm25_est} µg/m³)`,
+                  'Predicted AQI',
+                ]}
               />
               <Bar dataKey="predicted_aqi" radius={[6, 6, 0, 0]}>
                 {hourly24h.map((entry, idx) => (
-                  <Cell key={idx} fill={entry.color || '#2dd4bf'} />
+                  <Cell key={idx} fill={entry.color || '#078B68'} />
                 ))}
               </Bar>
             </BarChart>
@@ -137,27 +146,29 @@ export function Forecast7DayChart({ daily7d = [] }) {
     <GlassCard>
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h3 className="font-display text-base font-bold text-white">7-Day Air Quality Forecast</h3>
-          <p className="text-xs text-slate-400">Daily average AQI with confidence decay</p>
+          <h3 className="font-display text-base font-bold text-[#172033]">
+            7-Day Pollution Forecast
+          </h3>
+          <p className="text-xs text-[#64748B]">Daily average AQI with confidence decay</p>
         </div>
       </div>
 
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={daily7d} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-            <XAxis dataKey="day_label" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-            <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#E2EDE8" />
+            <XAxis dataKey="day_label" tick={{ fill: '#64748B', fontSize: 11 }} />
+            <YAxis tick={{ fill: '#64748B', fontSize: 11 }} />
             <Tooltip
-              contentStyle={CUSTOM_TOOLTIP_STYLE}
-              formatter={(val, name, props) => [
+              contentStyle={LIGHT_TOOLTIP_STYLE}
+              formatter={(val, _name, props) => [
                 `${val} AQI (${props.payload.category}, Conf: ${props.payload.confidence}%)`,
                 'Avg AQI',
               ]}
             />
             <Bar dataKey="avg_aqi" radius={[8, 8, 0, 0]}>
               {daily7d.map((d, idx) => (
-                <Cell key={idx} fill={d.color || '#06b6d4'} />
+                <Cell key={idx} fill={d.color || '#10A77B'} />
               ))}
             </Bar>
           </BarChart>
@@ -168,13 +179,13 @@ export function Forecast7DayChart({ daily7d = [] }) {
         {daily7d.map((d) => (
           <div
             key={d.date}
-            className="rounded-xl border border-white/10 bg-slate-900/55 p-2.5 text-center"
+            className="rounded-xl border border-[#E2EDE8] bg-[#F5FAF8] p-2.5 text-center"
           >
-            <p className="text-[11px] font-semibold text-slate-300">{d.day_label}</p>
+            <p className="text-[11px] font-semibold text-[#172033]">{d.day_label}</p>
             <p className="mt-1 font-display text-lg font-bold" style={{ color: d.color }}>
               {d.avg_aqi}
             </p>
-            <p className="text-[10px] text-slate-400">
+            <p className="text-[10px] text-[#64748B]">
               {d.min_aqi}–{d.max_aqi} · {d.confidence}% conf
             </p>
           </div>
@@ -217,20 +228,19 @@ export function HistoricalTrendsChart({ historicalTrends = [] }) {
     <GlassCard>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-display text-base font-bold text-white">
-            Historical Pollution Trends
+          <h3 className="font-display text-base font-bold text-[#172033]">
+            Historical Pollution Trends & Analytics
           </h3>
-          <p className="text-xs text-slate-400">
-            Filter by horizon, specific date, or pollutant metric
+          <p className="text-xs text-[#64748B]">
+            Filter by horizon, specific date, or pollutant metric (AQI, PM2.5, PM10, NO₂, O₃)
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Metric Filter */}
           <select
             value={metric}
             onChange={(e) => setMetric(e.target.value)}
-            className="rounded-xl border border-white/10 bg-slate-900/90 px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none"
+            className="rounded-full border border-[#E2EDE8] bg-[#F5FAF8] px-3 py-1.5 text-xs font-medium text-[#172033] focus:border-[#078B68] focus:outline-none"
           >
             <option value="aqi">AQI Index</option>
             <option value="pm25">PM2.5 (µg/m³)</option>
@@ -239,8 +249,7 @@ export function HistoricalTrendsChart({ historicalTrends = [] }) {
             <option value="o3">O₃ (µg/m³)</option>
           </select>
 
-          {/* Range Buttons */}
-          <div className="flex rounded-xl border border-white/10 bg-slate-900/70 p-0.5">
+          <div className="flex rounded-full border border-[#E2EDE8] bg-[#F5FAF8] p-0.5">
             {['24h', '7d', '14d'].map((r) => (
               <button
                 key={r}
@@ -248,10 +257,10 @@ export function HistoricalTrendsChart({ historicalTrends = [] }) {
                   setSelectedDate('')
                   setRange(r)
                 }}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium uppercase cursor-pointer ${
+                className={`rounded-full px-3 py-1 text-xs font-medium uppercase cursor-pointer transition ${
                   range === r && !selectedDate
-                    ? 'bg-cyan-500/25 text-cyan-200'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#078B68] text-white'
+                    : 'text-[#64748B] hover:text-[#172033]'
                 }`}
               >
                 {r}
@@ -259,11 +268,10 @@ export function HistoricalTrendsChart({ historicalTrends = [] }) {
             ))}
           </div>
 
-          {/* Date Selector */}
           <select
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="rounded-xl border border-white/10 bg-slate-900/90 px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none"
+            className="rounded-full border border-[#E2EDE8] bg-[#F5FAF8] px-3 py-1.5 text-xs font-medium text-[#172033] focus:border-[#078B68] focus:outline-none"
           >
             <option value="">All Dates</option>
             {availableDates.map((d) => (
@@ -278,21 +286,21 @@ export function HistoricalTrendsChart({ historicalTrends = [] }) {
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={filteredData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#E2EDE8" />
             <XAxis
               dataKey="label"
-              tick={{ fill: '#94a3b8', fontSize: 11 }}
+              tick={{ fill: '#64748B', fontSize: 11 }}
               minTickGap={28}
             />
-            <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} />
-            <Tooltip contentStyle={CUSTOM_TOOLTIP_STYLE} />
+            <YAxis tick={{ fill: '#64748B', fontSize: 11 }} />
+            <Tooltip contentStyle={LIGHT_TOOLTIP_STYLE} />
             <Line
               type="monotone"
               dataKey={metric}
-              stroke="#22d3ee"
-              strokeWidth={2.2}
+              stroke="#078B68"
+              strokeWidth={2.4}
               dot={false}
-              activeDot={{ r: 5 }}
+              activeDot={{ r: 5, fill: '#10A77B' }}
             />
           </LineChart>
         </ResponsiveContainer>

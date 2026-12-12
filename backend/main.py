@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database.db import init_db
-from routes import air_quality, predictions, advisory, locations, settings
+from routes import air_quality, predictions, advisory, locations, settings, auth
 
 load_dotenv()
 
@@ -37,6 +37,7 @@ app.include_router(air_quality.router)
 app.include_router(predictions.router)
 app.include_router(advisory.router)
 app.include_router(settings.router)
+app.include_router(auth.router)
 
 
 @app.get("/api/health")

@@ -6,9 +6,9 @@ export function DataSourceBadge({ isDemo, label }) {
     return (
       <span
         title={label || 'Simulated Demo Data'}
-        className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200"
+        className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800"
       >
-        <FlaskConical className="h-3.5 w-3.5 text-amber-300" />
+        <FlaskConical className="h-3.5 w-3.5 text-amber-600" />
         SIMULATED DEMO DATA
       </span>
     )
@@ -16,9 +16,9 @@ export function DataSourceBadge({ isDemo, label }) {
   return (
     <span
       title={label || 'Live API Telemetry'}
-      className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200"
+      className="inline-flex items-center gap-1.5 rounded-full border border-[#B9E8D3] bg-[#E8F8F1] px-2.5 py-1 text-[11px] font-semibold text-[#078B68]"
     >
-      <Radio className="h-3.5 w-3.5 text-emerald-300 animate-pulse" />
+      <Radio className="h-3.5 w-3.5 text-[#10A77B] animate-pulse" />
       LIVE TELEMETRY
     </span>
   )

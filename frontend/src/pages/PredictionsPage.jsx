@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import {
   Forecast24hChart,
   Forecast7DayChart,
@@ -7,20 +7,28 @@ import {
 import { AiInsightsPanel } from '../modules/predictions/AiInsightsPanel'
 import { DataSourceBadge } from '../components/DataSourceBadge'
 
-export function PredictionsPage({ predictions }) {
+export function PredictionsPage({ predictions, focusAnalytics = false }) {
+  const analyticsRef = useRef(null)
+
+  useEffect(() => {
+    if (focusAnalytics && analyticsRef.current) {
+      analyticsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [focusAnalytics])
+
   if (!predictions) return null
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-page-enter">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-cyan-400">
-            Module 2 · Predict
+          <p className="text-xs font-bold uppercase tracking-widest text-[#078B68]">
+            Module 2 · Predict {focusAnalytics ? '· Analytics' : ''}
           </p>
-          <h1 className="font-display text-2xl font-bold text-white">
-            AI Pollution Prediction & Intelligence
+          <h1 className="font-display text-2xl font-bold text-[#172033]">
+            {focusAnalytics ? 'Pollution Analytics & Historical Trends' : 'AI Pollution Prediction & Intelligence'}
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#64748B] mt-0.5">
             {predictions.pattern_summary}
           </p>
         </div>
@@ -40,7 +48,9 @@ export function PredictionsPage({ predictions }) {
       </div>
 
       {/* Historical Trends with Date & Metric Filters */}
-      <HistoricalTrendsChart historicalTrends={predictions.historical_trends} />
+      <div ref={analyticsRef}>
+        <HistoricalTrendsChart historicalTrends={predictions.historical_trends} />
+      </div>
     </div>
   )
 }

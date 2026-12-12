@@ -9,8 +9,15 @@ async function request(path, options = {}) {
     ...options,
   })
   if (!res.ok) {
-    const text = await res.text().catch(() => '')
-    throw new Error(text || `Request failed with status ${res.status}`)
+    let msg = `Request failed with status ${res.status}`
+    try {
+      const data = await res.json()
+      if (data?.detail) msg = data.detail
+    } catch {
+      const text = await res.text().catch(() => '')
+      if (text) msg = text
+    }
+    throw new Error(msg)
   }
   return res.json()
 }
@@ -61,4 +68,27 @@ export const api = {
     }),
 
   getHistorySnapshots: () => request('/settings/history-snapshots?limit=12'),
+
+  signup: (payload) =>
+    request('/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  login: (payload) =>
+    request('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getMe: (token) =>
+    request('/auth/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+
+  logout: (token) =>
+    request('/auth/logout', {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    }),
 }
