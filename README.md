@@ -53,13 +53,7 @@ AirAware/
 
 ```bash
 cd backend
-python -m venv .venv
-# Windows PowerShell:
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env
-uvicorn main:app --reload --port 8000
-```
+.\.venv\Scripts\uvicorn main:app --reload --port 8000
 
 ### 2. Frontend (React + Vite)
 
